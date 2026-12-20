@@ -1,0 +1,56 @@
+// ============================================================================
+// Power BI DAX Measures - Retail Sales Dashboard
+// Table assumed: 'v_sales_enriched' + a marked Date table 'DimDate'
+// ============================================================================
+
+Total Net Revenue =
+SUM ( v_sales_enriched[net_revenue] )
+
+Total Gross Revenue =
+SUM ( v_sales_enriched[gross_revenue] )
+
+Total Discount Given =
+SUM ( v_sales_enriched[discount_amount] )
+
+Total Orders =
+DISTINCTCOUNT ( v_sales_enriched[order_id] )
+
+Total Units Sold =
+SUM ( v_sales_enriched[quantity] )
+
+Avg Order Value =
+DIVIDE ( [Total Net Revenue], [Total Orders], 0 )
+
+Effective Discount Rate % =
+DIVIDE ( [Total Discount Given], [Total Gross Revenue], 0 )
+
+Prev Month Revenue =
+CALCULATE (
+    [Total Net Revenue],
+    DATEADD ( DimDate[Date], -1, MONTH )
+)
+
+MoM Revenue Growth % =
+DIVIDE (
+    [Total Net Revenue] - [Prev Month Revenue],
+    [Prev Month Revenue],
+    0
+)
+
+Regional Revenue Share % =
+DIVIDE (
+    [Total Net Revenue],
+    CALCULATE ( [Total Net Revenue], ALL ( v_sales_enriched[region] ) ),
+    0
+)
+
+Top Product Name =
+VAR TopProd =
+    TOPN (
+        1,
+        VALUES ( v_sales_enriched[product_name] ),
+        [Total Net Revenue],
+        DESC
+    )
+RETURN
+    CONCATENATEX ( TopProd, v_sales_enriched[product_name], ", " )
